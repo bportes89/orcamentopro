@@ -3,4 +3,4 @@ CREATE TABLE `sync_state` (
 	`last_synced_at` text
 );
 --> statement-breakpoint
-ALTER TABLE `orcamento_itens` ADD `updated_at` text NOT NULL;
+ALTER TABLE `orcamento_itens` ADD `updated_at` text DEFAULT '' NOT NULL;

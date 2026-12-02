@@ -9,6 +9,7 @@ import type {
 
 import { useAuth } from "@/hooks/use-auth";
 import {
+  espelharCustomerInfo,
   getOfferings,
   mensagemErroCompra,
   obterPacoteMensal,
@@ -27,6 +28,9 @@ import {
 } from "@/services/subscription";
 
 export type EstadoCompra = "idle" | "pendente" | "cancelado" | "erro" | "sucesso";
+
+const PULAR_COMPRAS =
+  __DEV__ && process.env.EXPO_PUBLIC_SKIP_AUTH === "1";
 
 const ESTADO_INICIAL: EstadoAssinatura = {
   isPro: false,
@@ -67,22 +71,22 @@ export function useSubscription() {
   const [erroCompra, setErroCompra] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || PULAR_COMPRAS) {
       return;
     }
 
     void sincronizarEstadoRevenueCat(userId);
-    void getOfferings().then((resultado) => setOfferings(resultado));
+    void getOfferings(userId).then((resultado) => setOfferings(resultado));
 
-    const removerOuvinte = registrarOuvinteAssinatura(userId, () => {
-      void sincronizarAssinatura(userId).catch(() => undefined);
+    const removerOuvinte = registrarOuvinteAssinatura(userId, (info) => {
+      espelharCustomerInfo(userId, info);
     });
 
     return removerOuvinte;
   }, [userId]);
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || PULAR_COMPRAS) {
       return;
     }
 
@@ -109,7 +113,7 @@ export function useSubscription() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId) {
+      if (!userId || PULAR_COMPRAS) {
         return;
       }
 
@@ -137,7 +141,6 @@ export function useSubscription() {
       try {
         await purchase(userId, pacote);
         setEstadoCompra("sucesso");
-        void sincronizarAssinatura(userId).catch(() => undefined);
         return true;
       } catch (error) {
         const tipo = tipoErroCompra(error);
@@ -163,7 +166,6 @@ export function useSubscription() {
     try {
       await restore(userId);
       setEstadoCompra("sucesso");
-      void sincronizarAssinatura(userId).catch(() => undefined);
       return true;
     } catch (error) {
       setEstadoCompra("erro");

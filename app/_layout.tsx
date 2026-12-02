@@ -1,3 +1,5 @@
+import "@/lib/observability";
+
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,16 +12,13 @@ import { ErrorState } from "@/components/ui/error-state";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { startSyncManager } from "@/db/sync/sync-manager";
 import { useAuth } from "@/hooks/use-auth";
+import { useOrcamentos } from "@/hooks/use-orcamentos";
 import { useDatabaseMigrations } from "@/hooks/use-database-migrations";
 import { useProfile } from "@/hooks/use-profile";
 import { resolveErrorMessage } from "@/lib/resolve-error-message";
-import { configureSentry } from "@/lib/observability";
-import { listarOrcamentos } from "@/services/orcamentos";
 import { configurarCompras } from "@/services/purchases";
 
 import "@/global.css";
-
-configureSentry();
 
 function RootLayout() {
   const [queryClient] = useState(
@@ -80,25 +79,27 @@ function DatabaseGate({ onRetry }: { onRetry: () => void }) {
 function AuthGate() {
   const { session, loading } = useAuth();
   const { profile } = useProfile();
+  const { orcamentos } = useOrcamentos();
   const userId = session?.user.id ?? null;
+  const pularAuth = __DEV__ && process.env.EXPO_PUBLIC_SKIP_AUTH === "1";
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || pularAuth) {
       return;
     }
 
     void configurarCompras(userId);
 
     return startSyncManager();
-  }, [userId]);
+  }, [userId, pularAuth]);
 
   if (loading || (userId && !profile)) {
     return <LoadingScreen label="Carregando sua conta..." />;
   }
 
-  const temOrcamentos = userId ? listarOrcamentos(userId).length > 0 : false;
+  const temOrcamentos = orcamentos.length > 0;
   const precisaOnboarding =
-    !!userId && !profile?.onboardingDone && !temOrcamentos;
+    !!userId && !pularAuth && !profile?.onboardingDone && !temOrcamentos;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -106,14 +107,11 @@ function AuthGate() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected
-        guard={!!session && precisaOnboarding}
-        redirectTo="/orcamentos"
-      >
+      <Stack.Protected guard={!!session && precisaOnboarding} redirectTo="/">
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
 
-      <Stack.Protected guard={!!session && !precisaOnboarding} redirectTo="/login">
+      <Stack.Protected guard={!!session && !precisaOnboarding} redirectTo="/">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="orcamento" />
         <Stack.Screen name="paywall" />

@@ -3,8 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -170,6 +168,7 @@ export default function PerfilScreen() {
       await signOut();
     } catch (error) {
       setFormError(resolveErrorMessage(error));
+    } finally {
       setSigningOut(false);
     }
   };
@@ -187,11 +186,7 @@ export default function PerfilScreen() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
+      <ScrollView
           contentContainerClassName="px-6 py-6"
           keyboardShouldPersistTaps="handled"
         >
@@ -382,8 +377,7 @@ export default function PerfilScreen() {
               onPress={handleSignOut}
             />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </ScrollView>
 
       <Toast toast={toast} onHide={hideToast} />
     </Screen>

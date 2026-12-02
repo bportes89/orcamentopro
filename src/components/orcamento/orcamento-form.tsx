@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { CatalogoPickerModal } from "@/components/orcamento/catalogo-picker-modal";
@@ -221,11 +213,7 @@ export function OrcamentoForm({
   return (
     <Screen>
       <View className="flex-1">
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <View className="flex-row items-center gap-3 px-6 py-4">
+        <View className="flex-row items-center gap-3 px-6 py-4">
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Voltar"
@@ -412,8 +400,7 @@ placeholderTextColor="#64748b"
                 </Text>
               </Pressable>
             </View>
-          </View>
-        </KeyboardAvoidingView>
+        </View>
       </View>
 
       {catalogoAberto ? (

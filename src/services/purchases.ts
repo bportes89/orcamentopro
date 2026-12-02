@@ -31,10 +31,12 @@ type StatusAssinatura =
   | "trialing"
   | "grace_period"
   | "billing_issue"
+  | "paused"
   | "canceled"
   | "expired";
 
 let usuarioConfigurado: string | null = null;
+let configuracaoEmAndamento: Promise<boolean> | null = null;
 
 function chaveApi(): string | null {
   if (Platform.OS === "ios") {
@@ -88,7 +90,7 @@ export function espelharCustomerInfo(
   userId: string,
   info: CustomerInfo,
 ): void {
-  const entitlement = info.entitlements.active[ENTITLEMENT_PRO];
+  const entitlement = info.entitlements.all[ENTITLEMENT_PRO];
   const anterior = obterAssinaturaLocal(userId);
 
   if (!entitlement) {
@@ -114,37 +116,47 @@ export function espelharCustomerInfo(
 }
 
 export async function configurarCompras(userId: string): Promise<boolean> {
-  if (__DEV__) {
-    Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+  if (usuarioConfigurado === userId) {
+    return true;
   }
 
-  const apiKey = chaveApi();
-
-  if (!apiKey) {
-    return false;
+  if (configuracaoEmAndamento) {
+    return configuracaoEmAndamento;
   }
 
-  try {
-    if (!(await Purchases.isConfigured())) {
-      Purchases.configure({
-        apiKey,
-        appUserID: userId,
-      } as Parameters<typeof Purchases.configure>[0]);
-      usuarioConfigurado = userId;
-      return true;
+  configuracaoEmAndamento = (async () => {
+    if (__DEV__) {
+      Purchases.setLogLevel(LOG_LEVEL.DEBUG);
     }
 
-    if (usuarioConfigurado !== userId) {
+    const apiKey = chaveApi();
+
+    if (!apiKey) {
+      return false;
+    }
+
+    try {
+      if (!(await Purchases.isConfigured())) {
+        Purchases.configure({
+          apiKey,
+          appUserID: userId,
+        } as Parameters<typeof Purchases.configure>[0]);
+        usuarioConfigurado = userId;
+        return true;
+      }
+
       const resultado = await Purchases.logIn(userId);
       usuarioConfigurado = userId;
       espelharCustomerInfo(userId, resultado.customerInfo);
       return true;
+    } catch {
+      return false;
+    } finally {
+      configuracaoEmAndamento = null;
     }
+  })();
 
-    return true;
-  } catch {
-    return false;
-  }
+  return configuracaoEmAndamento;
 }
 
 export function estaConfiguradoPara(userId: string): boolean {
@@ -183,7 +195,13 @@ export function registrarOuvinteAssinatura(
   };
 }
 
-export async function getOfferings(): Promise<PurchasesOfferings | null> {
+export async function getOfferings(
+  userId: string,
+): Promise<PurchasesOfferings | null> {
+  if (!(await configurarCompras(userId))) {
+    return null;
+  }
+
   try {
     return await Purchases.getOfferings();
   } catch {
@@ -197,9 +215,9 @@ export function obterPacoteMensal(
   const pacotes = offerings?.current?.availablePackages ?? [];
 
   return (
-    pacotes.find((pacote) => pacote.product.identifier === PRODUTO_MENSAL) ??
-    pacotes[0] ??
-    null
+    pacotes.find((pacote) =>
+      pacote.product.identifier.split(":")[0] === PRODUTO_MENSAL,
+    ) ?? null
   );
 }
 

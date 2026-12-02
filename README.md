@@ -113,7 +113,7 @@ Antes de gerar uma versão para as lojas:
 1. Aplicar todas as migrations do Supabase, inclusive `007_onboarding.sql`.
 2. Conferir `app.json`: nome `Orçamento Pro`, `version`, `ios.bundleIdentifier`, `android.package`, ícone 1024x1024, splash e permissões.
 3. Confirmar que as únicas permissões são galeria e câmera (microfone foi desabilitado no plugin `expo-image-picker`).
-4. Substituir os placeholders em `docs/privacy.md`, publicar em GitHub Pages e usar a URL pública nos metadados das lojas e no `store/store-listing.md`.
+4. Confirmar os dados do responsável em `docs/privacy.md`, publicar em GitHub Pages e usar a URL pública nos metadados das lojas e no `store/store-listing.md`.
 5. Substituir as capturas em `store/screenshots/ios/` e `store/screenshots/android/` por capturas reais, mantendo 6 por plataforma.
 6. Preencher `store/store-listing.md` com descrição curta, longa, palavras-chave, e-mail de suporte e URL da política de privacidade.
 7. Rodar `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor@latest` e `CI=1 npx expo export --platform android`.
@@ -168,7 +168,7 @@ O perfil de submissão Android usa a faixa `internal` com release status `draft`
 
 ### Publicar a política de privacidade
 
-O arquivo `docs/privacy.md` está publicado via GitHub Pages na pasta `/docs` do repositório `bportes89/orcamentopro`. Substitua os placeholders de responsável/e-mail antes da submissão e acesse:
+O arquivo `docs/privacy.md` está publicado via GitHub Pages na pasta `/docs` do repositório `bportes89/orcamentopro`. Confira o responsável/e-mail antes da submissão e acesse:
 
 ```text
 https://bportes89.github.io/orcamentopro/privacy.html

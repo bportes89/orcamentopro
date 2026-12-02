@@ -11,7 +11,6 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
       }}
     >
-      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="orcamentos"
         options={{

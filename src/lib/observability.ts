@@ -7,8 +7,6 @@ export function configureSentry(): void {
     return;
   }
 
-  inicializado = true;
-
   const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
   if (!dsn) {
@@ -17,7 +15,11 @@ export function configureSentry(): void {
 
   Sentry.init({
     dsn,
-    sendDefaultPii: true,
+    sendDefaultPii: false,
     tracesSampleRate: __DEV__ ? 1 : 0.2,
   });
+
+  inicializado = true;
 }
+
+configureSentry();

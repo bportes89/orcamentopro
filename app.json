@@ -55,7 +55,8 @@
       ],
       "./plugins/with-store-permissions",
       "expo-sharing",
-      "expo-localization"
+      "expo-localization",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

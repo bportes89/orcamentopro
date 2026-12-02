@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { retryFailedOutbox } from "@/db/sync/outbox";
 import { drain } from "@/db/sync/sync-manager";
 import { useSyncStatus } from "@/services/sync-status";
 import { ErrorState } from "@/components/ui/error-state";
@@ -24,6 +25,7 @@ export function Screen({ children }: { children: ReactNode }) {
             actionLabel="Tentar novamente"
             retryAccessibilityLabel="Tentar sincronizar novamente"
             onAction={() => {
+              retryFailedOutbox();
               void drain();
             }}
           />

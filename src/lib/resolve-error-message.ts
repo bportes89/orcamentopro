@@ -122,6 +122,14 @@ const MESSAGES_BY_TEXT: { includes: string; message: string }[] = [
     message: "Muitas tentativas. Aguarde um instante e tente novamente.",
   },
   {
+    includes: "compartilhamento de pdf não está disponível",
+    message: "Este aparelho não tem um app para compartilhar arquivos PDF.",
+  },
+  {
+    includes: "pdf não foi encontrado",
+    message: "O PDF não foi encontrado no aparelho. Gere o arquivo novamente.",
+  },
+  {
     includes: "invalid login credentials",
     message: "E-mail ou senha inválidos.",
   },
@@ -168,19 +176,18 @@ export function resolveErrorMessage(error: unknown): string {
       ? (error as { code?: unknown }).code
       : null;
 
-  if (typeof code === "string" && MESSAGES_BY_CODE[code]) {
-    return MESSAGES_BY_CODE[code];
+  if (
+    (typeof code === "string" || typeof code === "number") &&
+    MESSAGES_BY_CODE[String(code)]
+  ) {
+    return MESSAGES_BY_CODE[String(code)];
+  }
+
+  if (error == null) {
+    return FALLBACK_MESSAGE;
   }
 
   const normalized = normalizedMessage(error);
-
-  const codeMatch = Object.keys(MESSAGES_BY_CODE).find((key) =>
-    normalized.includes(key.toLowerCase()),
-  );
-
-  if (codeMatch) {
-    return MESSAGES_BY_CODE[codeMatch];
-  }
 
   const textMatch = MESSAGES_BY_TEXT.find(({ includes }) =>
     normalized.includes(includes),

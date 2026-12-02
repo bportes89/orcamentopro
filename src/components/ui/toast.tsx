@@ -48,6 +48,9 @@ export function Toast({ toast, onHide }: ToastProps) {
   return (
     <Animated.View
       pointerEvents="none"
+      accessibilityRole="alert"
+      accessibilityLiveRegion="assertive"
+      accessibilityLabel={toast.text}
       style={{
         position: "absolute",
         bottom: 24,

@@ -86,7 +86,10 @@ async function executeEntry(entry: OutboxEntry): Promise<void> {
         throw new Error("Orçamento sem usuário na fila de sincronização.");
       }
 
-      await assertQuotaRemota(userId);
+      const orcamentoId =
+        typeof payload.id === "string" && payload.id ? payload.id : undefined;
+
+      await assertQuotaRemota(userId, orcamentoId);
     }
 
     const { error } = await client

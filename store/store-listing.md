@@ -43,7 +43,7 @@ orçamento, orçamento pdf, eletricista, pintor, pedreiro, técnico, gerador de 
 
 - Política de Privacidade: `https://bportes89.github.io/orcamentopro/privacy.html`
 - Site de suporte: `https://bportes89.github.io/orcamentopro/`
-- E-mail de suporte: `SUPORTE@EXEMPLO.COM`
+- E-mail de suporte: `brunoportes_jf@yahoo.com.br`
 
 ## Categoria
 

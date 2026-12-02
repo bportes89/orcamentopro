@@ -23,8 +23,18 @@ export function ErrorState({
   compact = false,
 }: ErrorStateProps) {
   return (
-    <View className={compact ? "items-center px-4 py-8" : "flex-1 items-center justify-center px-6 py-10"}>
-      <Ionicons name="alert-circle-outline" size={compact ? 40 : 56} color="#dc2626" />
+    <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      className={compact ? "items-center px-4 py-8" : "flex-1 items-center justify-center px-6 py-10"}
+    >
+      <Ionicons
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        name="alert-circle-outline"
+        size={compact ? 40 : 56}
+        color="#dc2626"
+      />
       <Text className="mt-4 text-center text-lg font-semibold text-slate-900 dark:text-slate-50">
         {title}
       </Text>

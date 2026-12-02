@@ -37,7 +37,10 @@ import {
 } from "@/services/orcamentos";
 import { gerarPdfOrcamento } from "@/services/pdf";
 import { ensureLocalProfile } from "@/services/profiles";
-import { compartilharPdf } from "@/services/share";
+import {
+  compartilharPdf,
+  mensagemErroCompartilhamento,
+} from "@/services/share";
 import { drain } from "@/db/sync/sync-manager";
 import type { OrcamentoDetalhe } from "@/services/orcamentos";
 import type { StatusOrcamento } from "@/types";
@@ -104,19 +107,19 @@ export default function OrcamentoDetalheScreen() {
         orcamentoProfile,
       );
 
-      if (detalhe.orcamento.status === "rascunho") {
-        marcarOrcamentoEnviado(userId, detalhe.orcamento.id);
-        void drain();
-      }
-
-      invalidar();
-
       try {
         await compartilharPdf(caminho, mensagemWhatsapp(detalhe, orcamentoProfile));
-      } catch {
+
+        if (detalhe.orcamento.status === "rascunho") {
+          marcarOrcamentoEnviado(userId, detalhe.orcamento.id);
+          void drain();
+        }
+
+        invalidar();
+      } catch (error) {
         Alert.alert(
           "Não foi possível compartilhar o PDF",
-          "Abra aplicativos de compartilhamento manualmente.",
+          mensagemErroCompartilhamento(error),
         );
       }
     } catch (error) {

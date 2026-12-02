@@ -155,7 +155,7 @@ export default function CatalogoScreen() {
 
   const abrirNovo = (descricao?: string) => {
     setDescricaoSugerida(descricao ?? null);
-    abrirNovo();
+    setEditor(null);
   };
 
   const itensFiltrados = useMemo(() => {

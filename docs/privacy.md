@@ -8,7 +8,7 @@ permalink: /privacy.html
 
 Última atualização: 24/11/2026
 
-O Orçamento Pro ("app") é oferecido por [NOME DA EMPRESA OU RESPONSÁVEL]. Esta política explica quais dados são coletados, como são usados e quais são os seus direitos nos termos da Lei nº 13.709/2018 (LGPD).
+O Orçamento Pro ("app") é oferecido por Bruno Portes. Esta política explica quais dados são coletados, como são usados e quais são os seus direitos nos termos da Lei nº 13.709/2018 (LGPD).
 
 ## Dados que coletamos
 
@@ -61,8 +61,8 @@ Você pode solicitar acesso, correção, exportação ou exclusão dos seus dado
 
 ## Contato
 
-Responsável: [NOME DA EMPRESA OU RESPONSÁVEL]
+Responsável: Bruno Portes
 
-E-mail: [EMAIL_DE_CONTATO@EXEMPLO.COM]
+E-mail: brunoportes_jf@yahoo.com.br
 
 Alterações nesta política serão publicadas nesta página com nova data de atualização.

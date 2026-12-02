@@ -21,7 +21,9 @@ export function TextField({ label, error, ...props }: TextFieldProps) {
         {...props}
       />
       {error ? (
-        <Text className="mt-1 text-sm text-red-600">{error}</Text>
+        <Text accessibilityLiveRegion="polite" className="mt-1 text-sm text-red-600">
+          {error}
+        </Text>
       ) : null}
     </View>
   );

@@ -66,6 +66,7 @@ const STATUS_VALIDOS: StatusAssinatura[] = [
   "trialing",
   "grace_period",
   "billing_issue",
+  "paused",
   "canceled",
   "expired",
 ];
@@ -219,12 +220,36 @@ export async function sincronizarAssinatura(userId: string): Promise<void> {
     throw error;
   }
 
-  salvarAssinaturaLocal(userId, (data as AssinaturaRemota | null) ?? null);
+  if (!data) {
+    return;
+  }
+
+  salvarAssinaturaLocal(userId, data as AssinaturaRemota);
   notificarAssinaturaAlterada();
 }
 
-export async function assertQuotaRemota(userId: string): Promise<void> {
+export async function assertQuotaRemota(
+  userId: string,
+  orcamentoId?: string,
+): Promise<void> {
   const client = supabase as unknown as SupabaseClient;
+
+  if (orcamentoId) {
+    const { data: existente, error: erroConsulta } = await client
+      .from("orcamentos")
+      .select("id")
+      .eq("id", orcamentoId)
+      .maybeSingle();
+
+    if (erroConsulta) {
+      throw erroConsulta;
+    }
+
+    if (existente) {
+      return;
+    }
+  }
+
   const { data, error } = await client.rpc("pode_criar_orcamento", {
     p_user_id: userId,
   });

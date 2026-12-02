@@ -4,8 +4,10 @@ type RevenueCatEvent = {
   id?: string;
   type?: string;
   api_version?: string;
+  app_id?: string;
   app_user_id?: string;
   original_app_user_id?: string;
+  aliases?: string[];
   entitlement_id?: string;
   entitlement_ids?: string[] | null;
   product_id?: string;
@@ -15,11 +17,12 @@ type RevenueCatEvent = {
   event_timestamp_ms?: number;
   original_transaction_id?: string;
   store?: string;
+  environment?: string;
+  cancel_reason?: string | null;
+  expiration_reason?: string | null;
 };
 
-type RevenueCatBody = {
-  event?: RevenueCatEvent;
-};
+type RevenueCatBody = { event?: RevenueCatEvent };
 
 type Status =
   | "inactive"
@@ -27,11 +30,15 @@ type Status =
   | "trialing"
   | "grace_period"
   | "billing_issue"
+  | "paused"
   | "canceled"
   | "expired";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const ENTITLEMENT_PRO = "pro";
+const PRODUTO_MENSAL = "orcamento_pro_mensal";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -66,17 +73,20 @@ async function verificarAssinatura(
   const partes = Object.fromEntries(
     cabecalho.split(",").map((parte) => {
       const indice = parte.indexOf("=");
-      return [parte.slice(0, indice), parte.slice(indice + 1)];
+      return [
+        parte.slice(0, indice).trim(),
+        parte.slice(indice + 1).trim(),
+      ];
     }),
   );
-  const timestamp = partes.t;
+  const timestamp = Number(partes.t);
   const esperada = partes.v1;
 
-  if (!timestamp || !esperada) {
+  if (!Number.isFinite(timestamp) || !esperada) {
     return false;
   }
 
-  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) {
+  if (Math.abs(Date.now() / 1000 - timestamp) > 300) {
     return false;
   }
 
@@ -91,7 +101,7 @@ async function verificarAssinatura(
   const assinatura = await crypto.subtle.sign(
     "HMAC",
     chave,
-    codificador.encode(`${timestamp}.${corpo}`),
+    codificador.encode(`${partes.t}.${corpo}`),
   );
   const calculada = Array.from(new Uint8Array(assinatura))
     .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -107,7 +117,7 @@ async function autorizado(req: Request, corpo: string): Promise<boolean> {
     return false;
   }
 
-  const autorizacao = req.headers.get("authorization") ?? "";
+  const autorizacao = req.headers.get("authorization")?.trim() ?? "";
 
   if (!constanteIgual(autorizacao, `Bearer ${segredo}`)) {
     return false;
@@ -128,45 +138,48 @@ async function autorizado(req: Request, corpo: string): Promise<boolean> {
   return true;
 }
 
+function idDoProduto(productId: string | undefined): string {
+  return (productId ?? "").split(":")[0];
+}
+
 function possuiPro(evento: RevenueCatEvent): boolean {
   const entitlements = evento.entitlement_ids ??
     (evento.entitlement_id ? [evento.entitlement_id] : []);
 
   return (
-    entitlements.includes("pro") ||
-    evento.product_id === "orcamento_pro_mensal"
+    entitlements.includes(ENTITLEMENT_PRO) ||
+    idDoProduto(evento.product_id) === PRODUTO_MENSAL
   );
 }
 
-function mapearStatus(evento: RevenueCatEvent): Status {
-  if (evento.type === "EXPIRATION" || evento.type === "NON_RENEWING_PURCHASE") {
-    return "expired";
+function mapearStatus(evento: RevenueCatEvent): Status | null {
+  switch (evento.type) {
+    case "EXPIRATION":
+    case "NON_RENEWING_PURCHASE":
+      return "expired";
+    case "BILLING_ISSUE":
+      return evento.grace_period_expiration_at_ms &&
+        evento.grace_period_expiration_at_ms > Date.now()
+        ? "grace_period"
+        : "billing_issue";
+    case "CANCELLATION":
+      return "canceled";
+    case "SUBSCRIPTION_PAUSED":
+      return "paused";
+    case "INITIAL_PURCHASE":
+    case "RENEWAL":
+    case "UNCANCELLATION":
+    case "SUBSCRIPTION_EXTENDED":
+    case "REFUND_REVERSED":
+    case "TEMPORARY_ENTITLEMENT_GRANT":
+      return evento.period_type === "TRIAL" ? "trialing" : "active";
+    default:
+      return null;
   }
-
-  if (evento.type === "BILLING_ISSUE") {
-    const tolerancia = evento.grace_period_expiration_at_ms;
-
-    return tolerancia && tolerancia > Date.now()
-      ? "grace_period"
-      : "billing_issue";
-  }
-
-  if (
-    evento.type === "CANCELLATION" ||
-    evento.type === "SUBSCRIPTION_PAUSED"
-  ) {
-    return "canceled";
-  }
-
-  if (evento.period_type === "TRIAL") {
-    return "trialing";
-  }
-
-  return "active";
 }
 
 function paraIso(milissegundos: number | null | undefined): string | null {
-  if (typeof milissegundos !== "number") {
+  if (typeof milissegundos !== "number" || !Number.isFinite(milissegundos)) {
     return null;
   }
 
@@ -187,6 +200,19 @@ function mapearPlataforma(loja: string | undefined): string | null {
   }
 
   return loja?.toLowerCase() ?? null;
+}
+
+function resolverUserId(evento: RevenueCatEvent): string | null {
+  const candidatos = [
+    evento.app_user_id,
+    evento.original_app_user_id,
+    ...(evento.aliases ?? []),
+  ];
+
+  return (
+    candidatos.find((candidato) => candidato && UUID_REGEX.test(candidato)) ??
+    null
+  );
 }
 
 Deno.serve(async (req: Request) => {
@@ -214,14 +240,20 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, ignorado: true });
   }
 
-  const userId = evento.app_user_id ?? evento.original_app_user_id;
+  if (evento.environment === "SANDBOX") {
+    return json({ ok: true, ignorado: true, motivo: "sandbox" });
+  }
 
-  if (!userId || !UUID_REGEX.test(userId)) {
+  const status = mapearStatus(evento);
+
+  if (!status || !possuiPro(evento)) {
     return json({ ok: true, ignorado: true });
   }
 
-  if (!evento.id) {
-    return json({ error: "Evento sem identificador." }, 400);
+  const userId = resolverUserId(evento);
+
+  if (!userId || !evento.id) {
+    return json({ error: "Evento sem usuário ou identificador." }, 400);
   }
 
   const url = Deno.env.get("SUPABASE_URL");
@@ -235,28 +267,35 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   });
 
-  const { data: registrado, error: erroIdempotencia } = await admin
-    .from("revenuecat_webhook_events")
-    .insert({ id: evento.id })
-    .select("id")
+  const { data: anterior } = await admin
+    .from("subscriptions")
+    .select("last_event_at")
+    .eq("user_id", userId)
     .maybeSingle();
 
-  if (erroIdempotencia) {
-    return json({ error: "Falha ao registrar o evento." }, 500);
+  if (
+    anterior?.last_event_at &&
+    evento.event_timestamp_ms &&
+    Date.parse(anterior.last_event_at) > evento.event_timestamp_ms
+  ) {
+    return json({ ok: true, ignorado: true, motivo: "evento_antigo" });
   }
 
-  if (!registrado) {
+  const { data: jaProcessado } = await admin
+    .from("revenuecat_webhook_events")
+    .select("id")
+    .eq("id", evento.id)
+    .maybeSingle();
+
+  if (jaProcessado) {
     return json({ ok: true, duplicado: true });
   }
 
-  if (!possuiPro(evento)) {
-    return json({ ok: true, ignorado: true });
-  }
-
-  const status = mapearStatus(evento);
   const expiracao =
     status === "grace_period"
-      ? paraIso(evento.grace_period_expiration_at_ms)
+      ? paraIso(
+          evento.grace_period_expiration_at_ms ?? evento.expiration_at_ms,
+        )
       : paraIso(evento.expiration_at_ms);
 
   const { error } = await admin.from("subscriptions").upsert(
@@ -267,6 +306,9 @@ Deno.serve(async (req: Request) => {
       expires_at: expiracao,
       platform: mapearPlataforma(evento.store),
       original_transaction_id: evento.original_transaction_id ?? null,
+      last_event_at: evento.event_timestamp_ms
+        ? new Date(evento.event_timestamp_ms).toISOString()
+        : new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" },
@@ -274,6 +316,16 @@ Deno.serve(async (req: Request) => {
 
   if (error) {
     return json({ error: "Falha ao salvar a assinatura." }, 500);
+  }
+
+  const { error: erroEvento } = await admin
+    .from("revenuecat_webhook_events")
+    .insert({ id: evento.id })
+    .select("id")
+    .maybeSingle();
+
+  if (erroEvento && erroEvento.code !== "23505") {
+    return json({ error: "Falha ao registrar o evento." }, 500);
   }
 
   return json({ ok: true, status });

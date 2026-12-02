@@ -1,12 +1,4 @@
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -71,11 +63,7 @@ export function ItemFormModal({
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <Screen>
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <View className="flex-row items-center justify-between px-6 py-4">
+        <View className="flex-row items-center justify-between px-6 py-4">
             <Text className="text-xl font-bold text-slate-900 dark:text-slate-50">
               {item ? "Editar item" : "Novo item"}
             </Text>
@@ -176,8 +164,7 @@ export function ItemFormModal({
                 onPress={handleSubmit(submit)}
               />
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+        </ScrollView>
       </Screen>
     </Modal>
   );

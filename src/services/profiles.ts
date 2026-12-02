@@ -116,7 +116,6 @@ export function saveLocalProfile(id: string, data: SaveProfileParams): void {
         telefone,
         chave_pix: chavePix,
         oficio,
-        onboarding_done: Boolean(existing?.onboardingDone ?? 0),
         updated_at: now,
       },
     },

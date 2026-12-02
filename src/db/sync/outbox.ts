@@ -108,3 +108,10 @@ export function markOutboxEntryFailed(
 export function deleteOutboxEntry(id: string): void {
   db.delete(syncOutbox).where(eq(syncOutbox.id, id)).run();
 }
+
+export function retryFailedOutbox(): void {
+  db.update(syncOutbox)
+    .set({ status: "pending", attempts: 0, lastError: null, nextAttemptAt: null })
+    .where(eq(syncOutbox.status, "failed"))
+    .run();
+}

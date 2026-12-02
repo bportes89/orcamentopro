@@ -122,6 +122,7 @@ export const subscriptions = sqliteTable("subscriptions", (table) => ({
       "trialing",
       "grace_period",
       "billing_issue",
+      "paused",
       "canceled",
       "expired",
     ],
