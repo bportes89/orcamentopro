@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Orçamento Pro — Orçamento em 2 minutos direto do celular, funciona offline
+    </title>
+    <meta
+      name="description"
+      content="Orçamento profissional em 2 minutos, direto do celular: funciona offline, gera PDF com sua logo e chave Pix e envia pelo WhatsApp. Para eletricistas, pintores e prestadores de serviço. Entre na lista de espera."
+    />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="canonical" href="https://bportes89.github.io/orcamentopro/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta
+      property="og:title"
+      content="Orçamento Pro — Orçamento em 2 minutos direto do celular"
+    />
+    <meta
+      property="og:description"
+      content="Funciona offline, gera PDF com sua logo e chave Pix e envia pelo WhatsApp. Para quem presta serviço e vende na rua."
+    />
+    <meta
+      property="og:url"
+      content="https://bportes89.github.io/orcamentopro/"
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Orçamento Pro — Orçamento em 2 minutos direto do celular"
+    />
+    <meta
+      name="twitter:description"
+      content="Funciona offline, gera PDF com sua logo e chave Pix e envia pelo WhatsApp."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Orçamento Pro",
+            "url": "https://bportes89.github.io/orcamentopro/",
+            "inLanguage": "pt-BR"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Preciso pagar para usar?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Não para começar. O plano gratuito permite até 5 orçamentos por mês, com PDF e envio pelo WhatsApp, sem cartão de crédito. Quem precisa de mais usa o plano Pro, sem fidelidade."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Funciona no iPhone e no Android?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim. O Orçamento Pro foi feito para Android e iPhone, com a mesma experiência nos dois sistemas."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Preciso de internet?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Não para criar e editar orçamentos: tudo fica salvo no celular e funciona offline. A internet é usada para entrar na conta, sincronizar entre aparelhos e enviar mensagens."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Posso emitir nota fiscal?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ainda não. A emissão de nota fiscal está no planejamento; entre na lista de espera para saber assim que chegar."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Como cancelo?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sem fidelidade e sem multa. O plano gratuito continua gratuito, e assinaturas são canceladas em poucos toques na App Store ou no Google Play."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root {
+        --azul: #2563eb;
+        --azul-escuro: #1d4ed8;
+        --azul-claro: #eff6ff;
+        --tinta: #0f172a;
+        --texto: #334155;
+        --suave: #475569;
+        --borda: #e2e8f0;
+        --fundo: #f8fafc;
+        --verde: #16a34a;
+        --zap: #25d366;
+        --raio: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        color: var(--texto);
+        background: #fff;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--azul);
+      }
+
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .pular {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: #fff;
+        color: var(--azul);
+        padding: 12px 18px;
+        z-index: 100;
+        font-weight: 700;
+        border-radius: 0 0 12px 0;
+      }
+
+      .pular:focus {
+        left: 0;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--azul);
+        outline-offset: 2px;
+      }
+
+      .topo {
+        border-bottom: 1px solid var(--borda);
+        background: #fff;
+      }
+
+      .topo-fila {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 64px;
+        gap: 16px;
+      }
+
+      .marca {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--tinta);
+        font-weight: 500;
+        font-size: 1.05rem;
+      }
+
+      .marca strong {
+        font-weight: 800;
+      }
+
+      .marca-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--azul);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 0.9rem;
+        flex: none;
+      }
+
+      .topo-link {
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-decoration: none;
+        color: var(--azul);
+        padding: 10px 4px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .hero {
+        padding: 44px 0 52px;
+        overflow: hidden;
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 44px;
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1.05fr 0.95fr;
+          gap: 56px;
+        }
+      }
+
+      .eyebrow {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--azul);
+        margin: 0 0 14px;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 5.4vw, 2.85rem);
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+        color: var(--tinta);
+        font-weight: 800;
+        margin: 0 0 16px;
+      }
+
+      h1 .destaque {
+        color: var(--azul);
+      }
+
+      .sub {
+        font-size: clamp(1.02rem, 2.4vw, 1.18rem);
+        margin: 0 0 28px;
+        max-width: 34em;
+        color: var(--suave);
+      }
+
+      .botao {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 54px;
+        padding: 0 30px;
+        border-radius: 999px;
+        background: var(--azul);
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.05rem;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(37, 99, 235, 0.3);
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .botao:hover,
+      .botao:focus-visible {
+        background: var(--azul-escuro);
+        transform: translateY(-1px);
+      }
+
+      .micro {
+        font-size: 0.86rem;
+        color: var(--suave);
+        margin: 14px 0 0;
+      }
+
+      .phone {
+        width: min(300px, 84vw);
+        margin: 0 auto;
+        background: var(--tinta);
+        border-radius: 38px;
+        padding: 12px;
+        box-shadow: 0 34px 70px -24px rgba(15, 23, 42, 0.5);
+        position: relative;
+      }
+
+      .tela {
+        background: #f1f5f9;
+        border-radius: 28px;
+        padding: 36px 14px 18px;
+        position: relative;
+        min-height: 500px;
+      }
+
+      .notch {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 86px;
+        height: 20px;
+        background: var(--tinta);
+        border-radius: 999px;
+      }
+
+      .pdf {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+        font-size: 13px;
+      }
+
+      .pdf-topo {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .pdf-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--azul);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 13px;
+        flex: none;
+      }
+
+      .pdf-titulo {
+        font-weight: 800;
+        color: var(--tinta);
+        font-size: 14px;
+        line-height: 1.2;
+      }
+
+      .pdf-sub {
+        font-size: 11px;
+        color: var(--suave);
+      }
+
+      .pdf-status {
+        margin-left: auto;
+        font-size: 10px;
+        font-weight: 800;
+        color: #b45309;
+        background: #fef3c7;
+        padding: 4px 9px;
+        border-radius: 999px;
+        flex: none;
+      }
+
+      .pdf-linha {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 0;
+        font-size: 12px;
+        color: var(--texto);
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .pdf-linha b {
+        color: var(--tinta);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: var(--azul-claro);
+        border-radius: 10px;
+      }
+
+      .total span {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--azul);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+
+      .total strong {
+        font-size: 18px;
+        color: var(--tinta);
+      }
+
+      .pix {
+        font-size: 11px;
+        color: var(--suave);
+        margin-top: 8px;
+      }
+
+      .status-pdf {
+        position: relative;
+        margin-top: 14px;
+        min-height: 58px;
+      }
+
+      .gerando {
+        position: absolute;
+        inset: 0;
+        animation: desaparece 0.25s ease 1.9s forwards;
+      }
+
+      .barra {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .barra i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--azul), #60a5fa);
+        border-radius: 999px;
+        animation: carregar 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      @keyframes carregar {
+        to {
+          width: 100%;
+        }
+      }
+
+      @keyframes desaparece {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      .gerando-txt {
+        font-size: 11px;
+        color: var(--suave);
+        margin-top: 7px;
+      }
+
+      .pronto {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--verde);
+        animation: aparece 0.35s ease 2s forwards;
+      }
+
+      @keyframes aparece {
+        to {
+          opacity: 1;
+        }
+      }
+
+      .zap {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        border-radius: 10px;
+        background: var(--zap);
+        color: #fff;
+        font-weight: 800;
+        font-size: 13px;
+      }
+
+      .secao {
+        padding: clamp(44px, 8vw, 74px) 0;
+      }
+
+      .secao-fundo {
+        background: var(--fundo);
+      }
+
+      .secao-titulo {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        color: var(--tinta);
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        margin: 0 0 8px;
+        line-height: 1.25;
+      }
+
+      .secao-sub {
+        margin: 0 0 34px;
+        color: var(--suave);
+        max-width: 42em;
+      }
+
+      .cartoes {
+        display: grid;
+        gap: 16px;
+      }
+
+      @media (min-width: 760px) {
+        .cartoes {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .cartao {
+        background: #fff;
+        border: 1px solid var(--borda);
+        border-radius: var(--raio);
+        padding: 24px 22px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      }
+
+      .cartao .pergunta {
+        font-weight: 800;
+        color: var(--tinta);
+        font-size: 1.04rem;
+        margin: 0 0 6px;
+        line-height: 1.35;
+      }
+
+      .cartao .resposta {
+        margin: 0;
+        color: var(--suave);
+        font-size: 0.96rem;
+      }
+
+      .cartao .resposta strong {
+        color: var(--azul);
+      }
+
+      .passos {
+        display: grid;
+        gap: 26px;
+      }
+
+      @media (min-width: 760px) {
+        .passos {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+      }
+
+      .passo {
+        position: relative;
+      }
+
+      .passo-num {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--azul);
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.15rem;
+        display: grid;
+        place-items: center;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+      }
+
+      @media (min-width: 760px) {
+        .passo:not(:last-child)::after {
+          content: "";
+          position: absolute;
+          top: 23px;
+          left: 62px;
+          right: -14px;
+          height: 2px;
+          background: var(--borda);
+        }
+      }
+
+      .passo h3 {
+        margin: 0 0 6px;
+        font-size: 1.06rem;
+        color: var(--tinta);
+        line-height: 1.35;
+      }
+
+      .passo p {
+        margin: 0;
+        color: var(--suave);
+        font-size: 0.95rem;
+      }
+
+      .features {
+        display: grid;
+        gap: 14px;
+      }
+
+      @media (min-width: 640px) {
+        .features {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .feature {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: #fff;
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      .features .feature:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+
+      .check {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #dcfce7;
+        display: grid;
+        place-items: center;
+      }
+
+      .feature h3 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+        color: var(--tinta);
+      }
+
+      .feature p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--suave);
+        line-height: 1.55;
+      }
+
+      .faq details {
+        background: #fff;
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+
+      .faq summary {
+        cursor: pointer;
+        padding: 18px 48px 18px 20px;
+        font-weight: 700;
+        color: var(--tinta);
+        list-style: none;
+        position: relative;
+        font-size: 1rem;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+      }
+
+      .faq summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq summary::after {
+        content: "+";
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--azul);
+        font-weight: 800;
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+
+      .faq details[open] summary::after {
+        content: "\2013";
+      }
+
+      .faq .resposta-faq {
+        padding: 0 20px 18px;
+        color: var(--suave);
+        font-size: 0.96rem;
+        margin: 0;
+      }
+
+      .final {
+        background: linear-gradient(
+          155deg,
+          #0f172a 0%,
+          #1e3a8a 62%,
+          #1d4ed8 100%
+        );
+        border-radius: 26px;
+        padding: clamp(36px, 7vw, 60px) clamp(20px, 5vw, 48px);
+        text-align: center;
+      }
+
+      .final h2 {
+        color: #fff;
+        font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        margin: 0 0 10px;
+      }
+
+      .final p {
+        color: #cbd5e1;
+        margin: 0 auto 26px;
+        max-width: 32em;
+      }
+
+      .final .micro {
+        color: #94a3b8;
+      }
+
+      .rodape {
+        border-top: 1px solid var(--borda);
+        padding: 36px 0 44px;
+        font-size: 0.92rem;
+        color: var(--suave);
+      }
+
+      .rodape-fila {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      @media (min-width: 720px) {
+        .rodape-fila {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+      }
+
+      .rodape-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+      }
+
+      .rodape-links a {
+        color: var(--texto);
+        text-decoration: none;
+        font-weight: 600;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .rodape-links a:hover {
+        color: var(--azul);
+      }
+
+      .rodape-info {
+        margin: 0;
+      }
+
+      .rodape-info strong {
+        color: var(--tinta);
+      }
+
+      .barra-cta {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid var(--borda);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        transform: translateY(115%);
+        transition: transform 0.25s ease;
+        box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.1);
+      }
+
+      .barra-cta.visivel {
+        transform: translateY(0);
+      }
+
+      .barra-cta .botao {
+        width: 100%;
+        min-height: 50px;
+        font-size: 1rem;
+        box-shadow: none;
+      }
+
+      body.tem-barra {
+        padding-bottom: 82px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .botao {
+          transition: none;
+        }
+        .barra-cta {
+          transition: none;
+        }
+        .gerando {
+          animation: none;
+          opacity: 0;
+          visibility: hidden;
+        }
+        .barra i {
+          animation: none;
+          width: 100%;
+        }
+        .pronto {
+          animation: none;
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topo">
+      <div class="container topo-fila">
+        <a class="marca" href="./">
+          <span class="marca-badge" aria-hidden="true">OP</span>
+          <span>Orçamento<strong>Pro</strong></span>
+        </a>
+        <a
+          class="topo-link"
+          href="mailto:brunoportes_jf@yahoo.com.br?subject=Lista%20de%20espera%20-%20Or%C3%A7amento%20Pro&amp;body=Ola!%20Quero%20entrar%20na%20lista%20de%20espera%20do%20Orcamento%20Pro."
+          >Lista de espera</a
+        >
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" id="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Para quem presta serviço e vende na rua</p>
+            <h1>
+              Orçamento profissional em 2 minutos. Direto do celular.
+              <span class="destaque">Funciona sem internet.</span>
+            </h1>
+            <p class="sub">
+              Para eletricistas, pintores e prestadores de serviço que perdem
+              vendas por demora no orçamento.
+            </p>
+            <a
+              class="botao"
+              href="mailto:brunoportes_jf@yahoo.com.br?subject=Lista%20de%20espera%20-%20Or%C3%A7amento%20Pro&amp;body=Ola!%20Quero%20entrar%20na%20lista%20de%20espera%20do%20Orcamento%20Pro."
+              >Entrar na lista de espera</a
+            >
+            <p class="micro">
+              Grátis para começar, sem cartão. Avisamos por e-mail assim que o
+              app abrir para você.
+            </p>
+          </div>
+
+          <div class="phone" aria-hidden="true">
+            <div class="tela">
+              <span class="notch"></span>
+              <div class="pdf">
+                <div class="pdf-topo">
+                  <span class="pdf-logo">EL</span>
+                  <div>
+                    <div class="pdf-titulo">Orçamento #012</div>
+                    <div class="pdf-sub">João · Reforma do apartamento</div>
+                  </div>
+                  <span class="pdf-status">Rascunho</span>
+                </div>
+                <div class="pdf-linha">
+                  <span>Instalação de tomada</span><b>3 × R$ 80</b>
+                </div>
+                <div class="pdf-linha">
+                  <span>Disjuntor 20A</span><b>2 × R$ 45</b>
+                </div>
+                <div class="pdf-linha">
+                  <span>Cabo 2,5 mm</span><b>10 m × R$ 6</b>
+                </div>
+                <div class="total">
+                  <span>Total</span><strong>R$ 390,00</strong>
+                </div>
+                <div class="pix">Chave Pix: sua.chave@email.com</div>
+                <div class="status-pdf">
+                  <div class="gerando">
+                    <div class="barra"><i></i></div>
+                    <div class="gerando-txt">Gerando PDF com sua logo…</div>
+                  </div>
+                  <div class="pronto">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                    PDF pronto para enviar
+                  </div>
+                </div>
+                <div class="zap">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4V5z"
+                    />
+                  </svg>
+                  Enviar no WhatsApp
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao secao-fundo" aria-labelledby="titulo-dor">
+        <div class="container">
+          <h2 class="secao-titulo" id="titulo-dor">
+            Você já perdeu venda por isso?
+          </h2>
+          <p class="secao-sub">
+            Três problemas comuns de quem trabalha na rua — e como o app resolve
+            cada um.
+          </p>
+          <div class="cartoes">
+            <article class="cartao">
+              <p class="pergunta">Sem internet na obra?</p>
+              <p class="resposta">
+                <strong>O app funciona offline.</strong> Crie e edite sem sinal;
+                sincroniza quando a internet voltar.
+              </p>
+            </article>
+            <article class="cartao">
+              <p class="pergunta">Cliente demora pra responder?</p>
+              <p class="resposta">
+                <strong>Acompanhe a aprovação.</strong> Saiba se o orçamento
+                está em rascunho, enviado ou aprovado.
+              </p>
+            </article>
+            <article class="cartao">
+              <p class="pergunta">Aparência amadora?</p>
+              <p class="resposta">
+                <strong>PDF com sua logo e chave Pix.</strong> O cliente recebe
+                algo profissional no WhatsApp.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="titulo-como">
+        <div class="container">
+          <h2 class="secao-titulo" id="titulo-como">Como funciona</h2>
+          <p class="secao-sub">
+            Do serviço escolhido ao orçamento aprovado, em três passos.
+          </p>
+          <div class="passos">
+            <div class="passo">
+              <div class="passo-num" aria-hidden="true">1</div>
+              <h3>Escolha o serviço no catálogo</h3>
+              <p>
+                Cadastre seus serviços uma vez e reaproveite em todos os
+                orçamentos.
+              </p>
+            </div>
+            <div class="passo">
+              <div class="passo-num" aria-hidden="true">2</div>
+              <h3>Adicione quantidade e preço</h3>
+              <p>
+                O total calcula sozinho — sem folha de papel e sem calculadora.
+              </p>
+            </div>
+            <div class="passo">
+              <div class="passo-num" aria-hidden="true">3</div>
+              <h3>Envie o PDF pelo WhatsApp</h3>
+              <p>
+                O cliente recebe com sua logo e chave Pix e responde a
+                aprovação.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao secao-fundo" aria-labelledby="titulo-features">
+        <div class="container">
+          <h2 class="secao-titulo" id="titulo-features">
+            Tudo que o app faz por você
+          </h2>
+          <p class="secao-sub">
+            Feito para o ritmo de quem atende obra, visita e emergência.
+          </p>
+          <div class="features">
+            <article class="feature">
+              <span class="check" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+              </span>
+              <div>
+                <h3>Funciona offline de verdade</h3>
+                <p>
+                  Crie e edite orçamentos sem sinal. Tudo fica salvo no celular
+                  e sincroniza depois.
+                </p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="check" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+              </span>
+              <div>
+                <h3>PDF com sua logo e chave Pix</h3>
+                <p>
+                  Visual profissional na mensagem do WhatsApp do seu cliente.
+                </p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="check" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+              </span>
+              <div>
+                <h3>Acompanhamento de status</h3>
+                <p>
+                  Veja se está em rascunho, enviado ou aprovado — sem perguntar
+                  pro cliente.
+                </p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="check" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+              </span>
+              <div>
+                <h3>Sem mensalidade para começar</h3>
+                <p>
+                  Até 5 orçamentos por mês grátis, com PDF e WhatsApp. Sem
+                  cartão de crédito.
+                </p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="check" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+              </span>
+              <div>
+                <h3>Catálogo de serviços</h3>
+                <p>
+                  Cadastre itens e preços uma vez e use em todos os orçamentos.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao faq" aria-labelledby="titulo-faq">
+        <div class="container">
+          <h2 class="secao-titulo" id="titulo-faq">Perguntas frequentes</h2>
+          <p class="secao-sub">Respostas diretas, sem letra miúda.</p>
+
+          <details>
+            <summary>Preciso pagar para usar?</summary>
+            <p class="resposta-faq">
+              Não para começar. O plano gratuito permite até 5 orçamentos por
+              mês, com PDF e envio pelo WhatsApp, sem cartão de crédito. Quem
+              precisa de mais usa o plano Pro, sem fidelidade.
+            </p>
+          </details>
+          <details>
+            <summary>Funciona no iPhone e no Android?</summary>
+            <p class="resposta-faq">
+              Sim. O Orçamento Pro foi feito para Android e iPhone, com a mesma
+              experiência nos dois sistemas.
+            </p>
+          </details>
+          <details>
+            <summary>Preciso de internet?</summary>
+            <p class="resposta-faq">
+              Não para criar e editar orçamentos: tudo fica salvo no celular e
+              funciona offline. A internet é usada para entrar na conta,
+              sincronizar entre aparelhos e enviar mensagens.
+            </p>
+          </details>
+          <details>
+            <summary>Posso emitir nota fiscal?</summary>
+            <p class="resposta-faq">
+              Ainda não. A emissão de nota fiscal está no planejamento; entre na
+              lista de espera para saber assim que chegar.
+            </p>
+          </details>
+          <details>
+            <summary>Como cancelo?</summary>
+            <p class="resposta-faq">
+              Sem fidelidade e sem multa. O plano gratuito continua gratuito, e
+              assinaturas são canceladas em poucos toques na App Store ou no
+              Google Play.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section class="secao" id="lista" aria-labelledby="titulo-final">
+        <div class="container">
+          <div class="final">
+            <h2 id="titulo-final">Seja um dos primeiros.</h2>
+            <p>
+              Entre na lista e seja avisado por e-mail assim que o Orçamento Pro
+              abrir para você.
+            </p>
+            <a
+              class="botao"
+              href="mailto:brunoportes_jf@yahoo.com.br?subject=Lista%20de%20espera%20-%20Or%C3%A7amento%20Pro&amp;body=Ola!%20Quero%20entrar%20na%20lista%20de%20espera%20do%20Orcamento%20Pro."
+              >Entrar na lista de espera</a
+            >
+            <p class="micro">Grátis para começar, sem cartão.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="container rodape-fila">
+        <div>
+          <a class="marca" href="./" style="margin-bottom: 10px">
+            <span class="marca-badge" aria-hidden="true">OP</span>
+            <span>Orçamento<strong>Pro</strong></span>
+          </a>
+          <p class="rodape-info">
+            Responsável: <strong>Bruno Portes</strong><br />
+            <a href="mailto:brunoportes_jf@yahoo.com.br"
+              >brunoportes_jf@yahoo.com.br</a
+            >
+          </p>
+        </div>
+        <nav class="rodape-links" aria-label="Links do rodapé">
+          <a href="privacy.html">Política de Privacidade</a>
+          <a href="terms.html">Termos de Uso</a>
+          <a href="mailto:brunoportes_jf@yahoo.com.br">Contato</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="barra-cta" id="barra-cta">
+      <a
+        class="botao"
+        href="mailto:brunoportes_jf@yahoo.com.br?subject=Lista%20de%20espera%20-%20Or%C3%A7amento%20Pro&amp;body=Ola!%20Quero%20entrar%20na%20lista%20de%20espera%20do%20Orcamento%20Pro."
+        >Entrar na lista de espera</a
+      >
+    </div>
+
+    <script>
+      (function () {
+        var barra = document.getElementById("barra-cta");
+        var hero = document.getElementById("hero");
+        var final = document.getElementById("lista");
+        if (!("IntersectionObserver" in window) || !barra || !hero || !final) {
+          return;
+        }
+        var noHero = true;
+        var noFinal = false;
+        function atualizar() {
+          var mostrar = !noHero && !noFinal;
+          barra.classList.toggle("visivel", mostrar);
+          document.body.classList.toggle("tem-barra", mostrar);
+        }
+        new IntersectionObserver(
+          function (entradas) {
+            noHero = entradas[0].isIntersecting;
+            atualizar();
+          },
+          { threshold: 0.2 },
+        ).observe(hero);
+        new IntersectionObserver(
+          function (entradas) {
+            noFinal = entradas[0].isIntersecting;
+            atualizar();
+          },
+          { threshold: 0.3 },
+        ).observe(final);
+      })();
+    </script>
+  </body>
+</html>
